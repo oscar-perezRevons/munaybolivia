@@ -1,0 +1,122 @@
+<div class="reserva-detalle-container" *ngIf="reserva && !error">
+  <div class="header">
+    <a class="btn-volver" routerLink="/perfil">
+      <i-bs name="arrow-left" class="icon"></i-bs>
+      Volver a Mi Perfil
+    </a>
+    <h1 class="titulo">Detalles de Reserva</h1>
+    <div class="header-info">
+      <div class="reserva-id">
+        <i-bs name="receipt" class="icon"></i-bs>
+        Reserva #BK{{ reserva.id_reserva.toString().padStart(3, '0') }}
+      </div>
+      <span class="badge-estado" [ngClass]="obtenerEstadoReserva().toLowerCase()">
+        {{ obtenerEstadoReserva() }}
+      </span>
+    </div>
+  </div>
+
+  <div class="contenido">
+    <div class="card">
+      <h2 class="card-titulo">Información General</h2>
+
+      <div class="info-item principal">
+        <div class="info-label">
+          <ng-container *ngIf="esPaquete(); else soloHotel">
+            <i-bs name="box" class="icon"></i-bs>
+            Paquete turístico: {{ paquete?.lugar?.nombre || 'Destino turístico' }}
+          </ng-container>
+          <ng-template #soloHotel>
+            <i-bs name="building" class="icon"></i-bs>
+            Habitación en "{{ reserva.hotel_nombre || 'Cargando...' }}"
+          </ng-template>
+        </div>
+        <div class="info-location">
+          <i-bs name="geo-alt" class="icon"></i-bs>
+          {{ reserva.ubicacion_hotel || 'Ubicación no disponible' }}
+        </div>
+      </div>
+
+      <div class="info-item">
+        <div class="info-label">Hotel: {{ reserva.hotel_nombre || 'Cargando...' }}</div>
+        <div class="info-sublabel">Tipo: Habitación</div>
+      </div>
+
+      <div class="fechas-container">
+        <div class="fecha-box">
+          <div class="fecha-label">Check-in</div>
+          <div class="fecha-icon">
+            <i-bs name="calendar-check"></i-bs>
+          </div>
+          <div class="fecha-valor">{{ formatearFechaCorta(reserva.fecha_reserva) }}</div>
+          <div class="fecha-dia">{{ formatearFecha(reserva.fecha_reserva) }}</div>
+        </div>
+        <div class="fecha-box">
+          <div class="fecha-label">Check-out</div>
+          <div class="fecha-icon">
+            <i-bs name="calendar3"></i-bs>
+          </div>
+          <div class="fecha-valor">{{ formatearFechaCorta(reserva.fecha_caducidad) }}</div>
+          <div class="fecha-dia">{{ formatearFecha(reserva.fecha_caducidad) }}</div>
+        </div>
+      </div>
+      <div class="info-item-grid">
+        <div class="info-item">
+          <i-bs name="people" class="icon"></i-bs>
+          <span class="info-valor">{{ reserva.habitacion_huespedes || 2 }} huéspedes</span>
+        </div>
+        <div class="info-item">
+          <i-bs name="moon-stars" class="icon"></i-bs>
+          <span class="info-valor">{{ calcularNoches() }} noches</span>
+        </div>
+      </div>
+    </div>
+    <div class="card card-precio">
+      <h2 class="card-titulo">Resumen de Precio</h2>
+      <div class="precio-item">
+        <span class="precio-label">Precio por noche</span>
+        <span class="precio-valor">{{ reserva.habitacion_precio || 398.75 }} BOB</span>
+      </div>
+      <div class="precio-item">
+        <span class="precio-label">Subtotal ({{ calcularNoches() }} noches)</span>
+        <span class="precio-valor">{{ calcularSubtotal() }} BOB</span>
+      </div>
+      <div class="precio-item">
+        <span class="precio-label">IVA (13%)</span>
+        <span class="precio-valor">{{ calcularIVA() }} BOB</span>
+      </div>
+      <div class="precio-total">
+        <span class="total-label">Total</span>
+        <span class="total-valor">{{ calcularTotal() }} BOB</span>
+      </div>
+    </div>
+    <div class="card">
+      <h2 class="card-titulo">Información de Reserva</h2>
+      <div class="info-item">
+        <div class="info-label">Fecha de reserva</div>
+        <div class="info-valor">{{ formatearFechaCorta(reserva.fecha_creacion) }}</div>
+      </div>
+      <div class="info-item">
+        <div class="info-label">Método de pago</div>
+        <div class="info-valor pago">
+          <i-bs name="credit-card" class="icon"></i-bs>
+          <div>
+            <span class="pago-metodo">{{ reserva.pago_info?.metodo_pago || 'Tarjeta' }}</span>
+            <span class="pago-numero">
+              {{ reserva.pago_info?.tipo_tarjeta || '' }} terminada en {{ ocultarNumeroTarjeta(reserva.pago_info?.numero_tarjeta) }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+  </div>
+</div>
+<div class="error-container" *ngIf="error">
+  <i-bs name="x-circle" class="error-icon"></i-bs>
+  <p>{{ error }}</p>
+  <button class="btn btn-volver-error" (click)="volverAMisReservas()">
+    <i-bs name="arrow-left" class="icon"></i-bs>
+    Volver
+  </button>
+</div>

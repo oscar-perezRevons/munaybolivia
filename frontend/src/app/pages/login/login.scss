@@ -1,0 +1,150 @@
+$bg-dark: #151718;
+$bg-card: #232325;
+$inp-bg: #24262b;
+$inp-border: #35373b;
+$text-main: #e4e7ee;
+$text-label: #b5bac6;
+$accent: #ffffff;
+$brand: #ffffff;
+$cta: #1f6c2a;
+$error: #e2627a;
+$git-bg: #171717;
+$git-hover: #282828;
+
+.login-main {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: $bg-dark;
+  color: $text-main;
+  position: relative;
+  z-index: 1;
+
+  &::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background: url('https://res.cloudinary.com/dj5uzus8e/image/upload/f_auto,q_auto:good,w_1920,dpr_2/v1761429216/yykf4olka4yfieza9uef.jpg') center center / cover no-repeat;
+    opacity: 0.16; // sutil overlay
+    pointer-events: none;
+  }
+}
+
+.login-side {
+  display: flex; align-items: center; justify-content: center; background: transparent;
+  .login-logo-zone {
+    max-width: 320px; text-align: center;
+    .side-title { font-size: 19px; font-weight: 600; color: #eee; margin-bottom: 0;}
+    .accent { color: $accent; font-size: 32px;font-weight:900;display:block;line-height:1.16;}
+    .side-headline {margin: 7px 0 10px 0;}
+    .side-desc { font-size: 16px; margin: 0; color: $text-label }
+  }
+}
+
+.login-focused-zone {
+  min-height: 100vh;
+  display: flex; align-items: center; justify-content: center; background: transparent;
+}
+.login-card {
+  background: $bg-card;
+  border-radius: 20px;
+  box-shadow: 0 18px 48px rgba(0,0,0,.57);
+  padding: 46px 44px 24px 44px;
+  max-width: 370px;
+  width: 100%;
+  display: flex; flex-direction: column; align-items: stretch;
+
+  .back-link { color: $text-label; text-decoration: none; font-size: 13px; margin-bottom: 24px; &:hover { color: $cta; } }
+  .login-title { font-size: 24px; font-weight: 900; margin: 0 0 10px 0; color: #fff; text-align: center;}
+  .login-subdesc { font-size: 14px; color: $text-label; margin: 0 0 16px 0; text-align: center;}
+  .login-oauth-row {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px;
+    .oauth-btn {
+      all: unset;
+      display: flex; align-items: center; justify-content: center; gap: 0;
+      flex-direction: row;
+      border-radius: 8px;
+      font-size: 16px; font-weight: 600;
+      padding: 9px 0;
+      background: $inp-bg;
+      border: 1px solid $inp-border;
+      color: $text-main;
+      cursor: pointer;
+      transition: border-color .16s, background .17s;
+      box-shadow: 0 8px 22px rgba(0,0,0,.13);
+      &:hover:not(:disabled) { border-color: $brand; }
+      &:disabled { opacity: .62; cursor: not-allowed; }
+
+      img, .icon { width: 28px; height: 28px; margin: 0 6px 0 0; }
+      .git-label { font-size: 15px; font-weight: 600; margin-left: 0; }
+      &.github { background: $git-bg; color: #fafbfc;
+        border: 1px solid #222;
+        .icon { color: #fff;}
+        &:hover:not(:disabled) { background: $git-hover; border-color: $brand;}
+      }
+      &.google {
+        background: #fff; color: #222;border:1px solid #dadce0;
+        img { background: none; border-radius: 0; }
+        &:hover:not(:disabled) { border-color: $brand; }
+      }
+    }
+  }
+
+  .login-divider {
+    margin: 0 0 18px 0;
+    display: flex; align-items: center; gap: 12px; color: $text-label;
+    font-size: 12px; font-weight: 500; text-align: center;
+    span { flex: 1; border-bottom: 1px solid #23282d; margin: 0 8px; }
+    &::after, &::before {content: ''; flex: 1; border-bottom: 1px solid #23282d;}
+  }
+
+  form {
+    display: flex; flex-direction: column; gap:10px;
+    .login-form-row {
+      display: flex; flex-direction: column; gap: 4px; margin-bottom: 3px;
+      label { color: $text-label; font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+      input {
+        background: $inp-bg; color: $text-main;
+        border: 1px solid $inp-border; border-radius: 8px;
+        padding: 11px 12px; font-size: 16px; font-family: inherit;
+        outline: none; transition: border .18s, box-shadow .16s;
+        &:focus { border-color: $brand; }
+      }
+      .input-group {
+        display: flex; align-items: center; position: relative; input {flex:1;}
+        button.showpass {
+          background: none; border: none; cursor: pointer; padding: 0 8px; margin-left: -38px;
+          color: $text-label; font-size: 11px; border-radius: 4px; transition: background .17s;
+          &:hover { background: #22292f; color: $brand;}
+          svg {width:19px;height:19px;}
+        }
+      }
+    }
+    .login-form-error {
+      color: $error; background: #3a2d31; border-radius: 7px;
+      text-align: center; padding: 6px 0; margin: 2px 0 0 0; font-size: 13px; font-weight: 700;
+    }
+    .login-submit {
+      background-color: $cta; color: #fff; padding: 11px; border-radius: 10px;
+      border: none; font-weight: 700; font-size: 17px; margin-top: 4px; cursor: pointer;
+      box-shadow: 0 7px 26px rgba(59,130,246,.16);
+      transition: filter .16s, box-shadow .17s;
+      &:hover:not(:disabled) { filter: brightness(1.0); box-shadow: 0 10px 36px gray;}
+      &:disabled { opacity: .7; cursor: not-allowed;}
+      .loader { width: 18px; height: 18px; border-radius: 25%; border: 3px solid #4565de; border-top-color: gray; animation: spin .9s linear infinite; display: inline-block;}
+    }
+  }
+  .login-footer {
+    display: flex; flex-direction: column; gap: 5px; align-items: center; margin-top: 18px;
+    font-size: 14px; color: $accent; .footer-link { color: $cta; text-decoration: none; font-weight: 400;&.strong { color: $accent; font-weight:600; margin-left:3px}
+    &:hover { text-decoration: underline;} margin-right: 7px;}
+  }
+}
+
+@media (max-width: 1024px) {
+  .login-main { grid-template-columns: 1fr; }
+  .login-side { display: none; }
+  .login-focused-zone { justify-content: center; align-items: flex-start; }
+  .login-card { margin: 54px 0 0 0; max-width: 430px; padding: 32px 12px; }
+}

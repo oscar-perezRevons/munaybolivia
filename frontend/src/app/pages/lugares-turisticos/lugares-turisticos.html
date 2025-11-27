@@ -1,0 +1,334 @@
+<main class="lugares-page container">
+  <header class="header">
+  <h1 class="title">
+    <span class="title-icon">
+      <span class="fi fi-bo" role="img" aria-label="Bandera de Bolivia" title="Bolivia"></span>
+    </span>
+    Lugares Turísticos de Bolivia
+  </h1>
+
+  <button
+  *ngIf="isSuperAdmin"
+  class="btn btn-add icon-only"
+  (click)="openAddModal()"
+  title="Agregar Lugar Turístico"
+  aria-label="Agregar Lugar Turístico"
+>
+  <i-bs name="plus-square-fill" width="22" height="22" class="icon-center"></i-bs>
+</button>
+
+</header>
+
+
+
+  <section class="filtros-card card">
+    <h2 class="card-title">Filtros de búsqueda</h2>
+    <div class="filtros-grid">
+      <div class="filtro filtro-busqueda">
+        <label for="busqueda" class="form-label">Buscar (nombre o tipo)</label>
+        <div class="search-wrapper">
+          <i-bs name="search" width="18" height="18" class="search-icon icon-center icon-secondary" aria-hidden="true"></i-bs>
+          <input
+            id="busqueda"
+            type="search"
+            class="form-input"
+            placeholder="Ej.: Salar, Parque, Montaña…"
+            [(ngModel)]="searchTerm"
+            (ngModelChange)="aplicarFiltros()"
+            aria-label="Buscar lugares"
+          />
+          <button
+            type="button"
+            class="btn btn-secondary-soft icon-only clear-btn"
+            *ngIf="searchTerm"
+            (click)="searchTerm=''; aplicarFiltros()"
+            title="Limpiar búsqueda"
+            aria-label="Limpiar búsqueda"
+          >
+            <i-bs name="x-circle" width="18" height="18" class="icon-center"></i-bs>
+          </button>
+        </div>
+      </div>
+
+      <div class="filtro filtro-depto">
+        <label for="ciudad" class="form-label">Departamento</label>
+        <div class="select-wrapper">
+          <select
+            id="ciudad"
+            class="form-select"
+            [(ngModel)]="ciudadSeleccionada"
+            (change)="aplicarFiltros()"
+            aria-label="Filtrar por departamento"
+          >
+            <option value="">Todos los departamentos</option>
+            <option *ngFor="let ciudad of ciudades" [value]="ciudad">
+              {{ ciudad }}
+            </option>
+          </select>
+          <i-bs class="chevron-icon icon-center icon-secondary" name="chevron-down" width="16" height="16" aria-hidden="true"></i-bs>
+        </div>
+      </div>
+
+      <div class="acciones">
+        <button class="btn btn-accent icon-only" (click)="aplicarFiltros()" title="Aplicar filtros" aria-label="Aplicar filtros">
+          <i-bs name="funnel" width="18" height="18" class="icon-center"></i-bs>
+        </button>
+        <button class="btn btn-secondary-soft icon-only" (click)="clearFilters()" title="Limpiar filtros" aria-label="Limpiar filtros">
+          <i-bs name="x-circle" width="18" height="18" class="icon-center"></i-bs>
+        </button>
+      </div>
+
+      <div class="resultados" aria-live="polite">
+        Resultados: <strong>{{ lugaresFiltrados.length }}</strong>
+      </div>
+    </div>
+  </section>
+
+  <section class="estado" role="status" aria-live="polite">
+
+    <div *ngIf="error" class="error">{{ error }}</div>
+
+    <div *ngIf="lugaresFiltrados.length === 0 && !error" class="no-result">
+      <span class="material-symbols-outlined icon-center icon-secondary" aria-hidden="true">info</span>
+      No hay lugares que coincidan con el filtro.
+    </div>
+  </section>
+
+  <section class="lista">
+    <article
+      *ngFor="let l of lugaresFiltrados; trackBy: trackByLugar"
+      class="card-lugar card reveal"
+    >
+      <div class="card-left">
+        <div
+          class="imagen-lugar reveal-item"
+          *ngIf="l.url_image_lugar_turistico"
+          [style.backgroundImage]="'url(' + l.url_image_lugar_turistico + ')'"
+          role="img"
+          aria-label="Imagen de {{ l.nombre }}"
+        ></div>
+
+        <h3 class="lugar-nombre">{{ l.nombre }}</h3>
+
+        <ul class="meta">
+          <li class="meta-item">
+            <span class="material-symbols-outlined icon-center icon-secondary" aria-hidden="true">location_on</span>
+            {{ l.departamento }}
+          </li>
+          <li class="meta-item" *ngIf="l.tipo">
+            <span class="material-symbols-outlined icon-center icon-secondary" aria-hidden="true">category</span>
+            {{ l.tipo }}
+          </li>
+        </ul>
+
+        <p class="descripcion" *ngIf="l.ubicacion">{{ l.ubicacion }}</p>
+      </div>
+
+      <div class="card-right card-actions-centered">
+        <button
+          class="btn btn-ghost icon-only"
+          (click)="goToDetalle(l.id_lugar)"
+          title="Ver detalles"
+          aria-label="Ver detalles de {{ l.nombre }}"
+        >
+          <i-bs name="eye" width="20" height="20" class="icon-center"></i-bs>
+        </button>
+
+        <ng-container *ngIf="isSuperAdmin">
+          <button
+            class="icon-btn btn-edit"
+            (click)="openEditModal(l)"
+            title="Editar"
+            aria-label="Editar {{ l.nombre }}"
+          >
+            <i-bs name="pencil" width="20" height="20" class="icon-center"></i-bs>
+          </button>
+          <button
+            class="icon-btn btn-delete"
+            (click)="onEliminarLugar(l)"
+            title="Eliminar"
+            aria-label="Eliminar {{ l.nombre }}"
+          >
+            <i-bs name="trash" width="20" height="20" class="icon-center"></i-bs>
+          </button>
+        </ng-container>
+      </div>
+    </article>
+  </section>
+
+  <div class="route-loader" *ngIf="routeLoading">
+    <div class="route-loader__backdrop"></div>
+    <div class="route-loader__content" role="status" aria-live="polite">
+      <div class="route-loader__spinner"></div>
+      <div class="route-loader__bar"></div>
+      <p>Cargando detalles…</p>
+    </div>
+  </div>
+
+  <!-- ========== MODAL PRINCIPAL (CORREGIDO COMO HOTELES) ========== -->
+
+  <div class="modal-backdrop" *ngIf="showModal" (click)="closeModal()" aria-hidden="true"></div>
+  <div
+    class="modal-root"
+    *ngIf="showModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalTitle"
+    (click)="closeModal()"
+  >
+    <div class="modal-ornaments" aria-hidden="true">
+      <span class="orbit orbit-1"></span>
+      <span class="orbit orbit-2"></span>
+      <span class="glow glow-1"></span>
+      <span class="glow glow-2"></span>
+    </div>
+
+    <div class="modal-card animate-in" (click)="$event.stopPropagation()" [attr.aria-busy]="savingModal ? 'true' : 'false'">
+
+      <!-- HEADER -->
+      <header class="modal-header">
+        <h3 id="modalTitle">
+          {{ isEditMode ? 'Editar Lugar Turístico' : 'Agregar Nuevo Lugar' }}
+        </h3>
+        <button class="icon-btn" (click)="closeModal()" aria-label="Cerrar">
+          <span class="material-symbols-outlined icon-center icon-secondary">close</span>
+        </button>
+      </header>
+
+      <!-- BODY + FORM -->
+      <div class="modal-body" aria-describedby="modalScrollHelp">
+
+        <form
+          #modalForm="ngForm"
+          (ngSubmit)="isEditMode ? saveEdit(modalForm) : saveNewLugar(modalForm)"
+          novalidate
+          class="editModal-form"
+        >
+
+          <div id="modalScrollHelp" class="sr-only">
+            Desplázate dentro de este área para ver todo el contenido del formulario.
+          </div>
+
+          <div class="form-grid">
+
+            <div class="field">
+              <label class="form-label" for="nombre">Nombre *</label>
+              <input id="nombre" name="nombre" type="text" class="form-input" [(ngModel)]="modalModel.nombre" required />
+            </div>
+
+            <div class="field">
+              <label class="form-label" for="departamento">Departamento *</label>
+              <input id="departamento" name="departamento" type="text" class="form-input" [(ngModel)]="modalModel.departamento" required />
+            </div>
+
+            <div class="field">
+              <label class="form-label" for="tipo">Tipo *</label>
+              <input id="tipo" name="tipo" type="text" class="form-input" [(ngModel)]="modalModel.tipo" required />
+            </div>
+
+            <div class="field">
+              <label class="form-label" for="horario">Horario</label>
+              <input id="horario" name="horario" type="text" class="form-input" [(ngModel)]="modalModel.horario" />
+            </div>
+
+            <div class="field span-2">
+              <label class="form-label" for="ubicacion">Ubicación *</label>
+              <textarea id="ubicacion" name="ubicacion" class="form-textarea" rows="3" [(ngModel)]="modalModel.ubicacion" required></textarea>
+            </div>
+
+            <div class="field span-2">
+              <label class="form-label" for="descripcion">Descripción</label>
+              <textarea id="descripcion" name="descripcion" class="form-textarea" rows="3" [(ngModel)]="modalModel.descripcion"></textarea>
+            </div>
+
+            <div class="field span-2">
+              <label class="form-label" for="url_image">URL de imagen</label>
+              <input id="url_image" name="url_image" type="url" class="form-input" [(ngModel)]="modalModel.url_image_lugar_turistico" placeholder="https://..." />
+            </div>
+
+            <div class="img-preview span-2" *ngIf="modalModel.url_image_lugar_turistico">
+              <div class="img-frame">
+                <img [src]="modalModel.url_image_lugar_turistico" alt="Vista previa" (error)="onImageError($event)" />
+              </div>
+            </div>
+          </div>
+
+          <!-- FOOTER IGUAL A HOTELES -->
+          <footer class="modal-footer">
+            <button type="button" class="btn btn-secondary-soft" (click)="closeModal()">
+              Cancelar
+            </button>
+
+            <button type="submit" class="btn btn-primary" [disabled]="modalForm.invalid || savingModal">
+              <span *ngIf="savingModal" class="spinner-inline"></span>
+              Guardar
+            </button>
+          </footer>
+
+        </form>
+
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ========== MODAL ELIMINACIÓN (SIN CAMBIOS) ========== -->
+
+  <div class="modal-backdrop" *ngIf="showDeleteModal" (click)="cancelarEliminacionLugar()" aria-hidden="true"></div>
+  <div class="modal-root" *ngIf="showDeleteModal" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle" (click)="cancelarEliminacionLugar()">
+    <div class="modal-card animate-in delete-modal-card" (click)="$event.stopPropagation()">
+      <header class="modal-header">
+        <h3 id="deleteModalTitle">Eliminar Lugar Turístico</h3>
+        <button class="btn btn-secondary-soft icon-only" (click)="cancelarEliminacionLugar()" aria-label="Cerrar">
+          <i-bs name="x-circle" width="18" height="18" class="icon-center"></i-bs>
+        </button>
+      </header>
+
+      <div class="modal-body delete-modal-body">
+        <p class="delete-pregunta">
+          ¿Seguro que deseas eliminar <strong>{{ lugarAEliminar?.nombre }}</strong>?
+        </p>
+        <p class="delete-instruccion">
+          Para confirmar, escribe <strong>ELIMINAR</strong> en el campo siguiente:
+        </p>
+
+        <input
+          type="text"
+          [(ngModel)]="confirmacionTexto"
+          class="form-input delete-input"
+          placeholder="Escribe 'ELIMINAR'"
+        />
+
+        <div *ngIf="errorEliminar" class="error">Debes escribir "ELIMINAR" para confirmar.</div>
+
+        <div class="status-area">
+          <span *ngIf="eliminandoLugar" class="loading-dots"><span>.</span><span>.</span><span>.</span></span>
+          <span *ngIf="mensajeEliminacion" [class.success-message]="!errorEliminar">
+            {{ mensajeEliminacion }}
+          </span>
+        </div>
+      </div>
+
+      <footer class="modal-footer-delete">
+        
+
+        <div class="footer-center">
+          <div class="status-area">
+            <span *ngIf="eliminandoLugar" class="loading-dots"><span>.</span><span>.</span><span>.</span></span>
+            <span *ngIf="mensajeEliminacion" [class.success-message]="!errorEliminar">
+              {{ mensajeEliminacion }}
+            </span>
+          </div>
+        </div>
+
+        <div class="footer-right">
+          <button type="button" class="icon-btn btn-delete" (click)="confirmarEliminacionLugar()" [disabled]="eliminandoLugar">
+            <i-bs name="trash" width="20" height="20" class="icon-center"></i-bs>
+          </button>
+        </div>
+      </footer>
+
+    </div>
+  </div>
+
+</main>
